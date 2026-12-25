@@ -322,5 +322,44 @@ do {
 } catch {
     check(false, "answer save checks: \(error)")
 }
+// The practice document opens as an untitled copy, so nothing can be written into the app.
+do {
+    let bundled = URL(fileURLWithPath: "Resources/Getting Started.pdf")
+    let practice = ReaderDocument()
+    try practice.loadCopy(of: bundled)
+    check(practice.fileURL == nil && practice.displayName == "Getting Started", "practice document is an untitled copy")
+    check(practice.windowSubtitle.isEmpty, "practice document isn't described as converted")
+    check(practice.access.canModify(practice.pdf!), "practice document can be marked up")
+    let contents = practice.pdf!.outlineRoot
+    let entries = (0..<(contents?.numberOfChildren ?? 0)).compactMap { contents?.child(at: $0)?.label }
+    check(entries.contains("Ask a question") && entries.last == "Shortcuts", "practice document has the contents its steps mention")
+    // Its find exercise says how many matches there are, not counting the exercise itself.
+    check(practice.pdf!.findString("lantern", withOptions: .caseInsensitive).count == 4, "practice find exercise matches the text")
+    check((try? practice.data(ofType: ReaderDocument.pdfType)) != nil, "practice document can be saved elsewhere")
+} catch {
+    check(false, "practice document: \(error)")
+}
+// Dropping files on the welcome window: only the kinds ProView opens are accepted.
+do {
+    let pasteboard = NSPasteboard(name: NSPasteboard.Name("ProViewChecks"))
+    defer { pasteboard.releaseGlobally() }
+    func dropped(_ names: [String]) -> [String] {
+        pasteboard.clearContents()
+        pasteboard.writeObjects(names.map { dir.appendingPathComponent($0) as NSURL })
+        return DroppedDocuments.urls(on: pasteboard).map(\.lastPathComponent)
+    }
+    check(dropped(["sample.pdf", "report.docx"]) == ["sample.pdf", "report.docx"], "PDF and Word files can be dropped")
+    check(dropped(["pictures-src"]).isEmpty, "a folder can't be dropped")
+    pasteboard.clearContents()
+    pasteboard.writeObjects([URL(string: "https://example.com/a.pdf")! as NSURL])
+    check(DroppedDocuments.urls(on: pasteboard).isEmpty, "a web address can't be dropped")
+}
+// The guide and welcome windows keep their size: long content must not stretch them off screen.
+for (name, controller) in [("guide", GuideWindowController.shared as NSWindowController), ("welcome", WelcomeWindowController.shared)] {
+    if name == "welcome" { controller.showWindow(nil) }
+    controller.window?.layoutIfNeeded()
+    check(controller.window?.frame.size == WelcomeWindowController.size, "\(name) window keeps its size (\(controller.window?.frame.size ?? .zero))")
+    controller.close()
+}
 print("\(total - failures)/\(total) integration checks passed")
 exit(failures == 0 ? 0 : 1)

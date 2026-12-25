@@ -53,6 +53,15 @@ final class ReaderDocument: NSDocument {
         fileType = Self.pdfType
     }
 
+    /// Fills an untitled document with a PDF that must stay as it is (the practice document,
+    /// which lives inside the app), so changes are kept only if the person saves a copy.
+    func loadCopy(of url: URL) throws {
+        pdf = try DocumentLoader.load(url, typeName: Self.pdfType)
+        access = DocumentAccess()
+        sourceURL = url
+        fileType = Self.pdfType
+    }
+
     /// Where reading position and bookmarks are remembered.
     var stateURL: URL? { fileURL ?? sourceURL }
 

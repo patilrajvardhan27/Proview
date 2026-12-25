@@ -22,3 +22,12 @@ final class ReaderDocumentController: NSDocumentController {
         }
     }
 }
+
+extension NSDocumentController {
+    /// Opens a document window for `url`, showing any error.
+    func open(_ url: URL) {
+        openDocument(withContentsOf: url, display: true) { _, _, error in
+            if let error { NSApp.presentError(error) }
+        }
+    }
+}

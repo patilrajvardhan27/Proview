@@ -19,7 +19,7 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
 
     init() {
         split = ReaderSplitViewController(session: session)
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 780),
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: Self.defaultSize),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)
         window.minSize = NSSize(width: 560, height: 400)
@@ -43,13 +43,22 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
         session.observe { [weak self] event in
             if case .documentLoaded = event { self?.sendDocumentOnOpen() }
         }
-        if !window.setFrameUsingName(Self.frameName) { window.center() }
+        if !window.setFrameUsingName(Self.frameName) {
+            // Setting contentViewController shrank the window to its content's smallest fit, so
+            // ask for the size again: room for a whole page, within what the screen can show.
+            let available = (NSScreen.main ?? window.screen)?.visibleFrame.size ?? Self.defaultSize
+            window.setFrame(NSRect(x: 0, y: 0, width: min(Self.defaultSize.width, available.width),
+                                   height: min(Self.defaultSize.height, available.height)), display: false)
+            window.center()
+        }
         window.setFrameAutosaveName(Self.frameName)
     }
 
     required init?(coder: NSCoder) { nil }
 
     private static let frameName = "ReaderDocumentWindow"
+    /// A new window's size, until the person resizes one.
+    private static let defaultSize = NSSize(width: 1100, height: 780)
 
     override var document: AnyObject? {
         didSet {

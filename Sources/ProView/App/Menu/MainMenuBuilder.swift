@@ -15,7 +15,12 @@ enum MainMenuBuilder {
             F.separator,
             F.item("Bring All to Front", #selector(NSApplication.arrangeInFront(_:)))
         ])
-        let helpMenu = F.menu("Help", [])
+        let helpMenu = F.menu("Help", [
+            F.item("\(appName) Guide", #selector(AppDelegate.showGuide(_:)), "?"),
+            F.item("Open Practice Document", #selector(AppDelegate.openPracticeDocument(_:))),
+            F.separator,
+            F.item("Set Up Question Search…", #selector(AppDelegate.showQuestionSearchSettings(_:)))
+        ])
         NSApp.windowsMenu = windowMenu
         NSApp.helpMenu = helpMenu
 

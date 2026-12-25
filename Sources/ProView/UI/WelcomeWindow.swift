@@ -1,13 +1,16 @@
 import AppKit
 import SwiftUI
 
-/// The window shown at launch when nothing else opens: the logo, an Open… button and
-/// recent documents. It closes itself as soon as a document window appears.
+/// The window shown at launch when nothing else opens: the logo, an Open… button, ways to
+/// get started and recent documents. Files can be dropped anywhere on it. It closes itself
+/// as soon as a document window appears.
 final class WelcomeWindowController: NSWindowController {
     static let shared = WelcomeWindowController()
+    /// Small enough for a 13-inch MacBook at its largest text size.
+    static let size = NSSize(width: 760, height: 470)
 
     private init() {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 680, height: 420),
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: Self.size),
                               styleMask: [.titled, .closable, .fullSizeContentView],
                               backing: .buffered, defer: true)
         window.title = "Welcome to ProView"
@@ -24,8 +27,8 @@ final class WelcomeWindowController: NSWindowController {
 
     override func showWindow(_ sender: Any?) {
         // Rebuilt each time so the recent documents are current.
-        window?.contentView = NSHostingView(rootView: WelcomeView(recents: Self.recentDocuments()))
-        window?.setContentSize(NSSize(width: 680, height: 420))
+        window?.contentView = DocumentDropView(content: WelcomeView(recents: Self.recentDocuments()))
+        window?.setContentSize(Self.size)
         if window?.isVisible != true { window?.center() }
         super.showWindow(sender)
         window?.makeKeyAndOrderFront(sender)
@@ -56,11 +59,14 @@ private struct WelcomeView: View {
                 .background(LinearGradient(colors: [Color.brandSoft, Color(nsColor: Theme.chrome)],
                                            startPoint: .top, endPoint: .bottom))
             Divider()
-            recentList
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.white)
+            VStack(spacing: 0) {
+                getStarted
+                recentList
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.white)
         }
-        .frame(minWidth: 680, maxWidth: .infinity, minHeight: 420, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
         .tint(.brand)
     }
@@ -84,7 +90,8 @@ private struct WelcomeView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .keyboardShortcut("o", modifiers: .command)
-            Text("PDF, Word, OpenDocument or RTF").font(.caption).foregroundStyle(.secondary)
+            Text("or drop a PDF, Word, OpenDocument\nor RTF file on this window")
+                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Spacer()
             Toggle("Show this window at launch", isOn: $launch.showsWelcome)
                 .toggleStyle(.checkbox)
@@ -94,14 +101,34 @@ private struct WelcomeView: View {
         .padding(.horizontal, 20)
     }
 
+    private var getStarted: some View {
+        let provider = AppPreferences.questionProvider
+        let hasKey = KeychainStore.hasKey(for: provider)
+        return VStack(alignment: .leading, spacing: 8) {
+            SectionHeading("Get started").padding(.horizontal, 20)
+            HStack(spacing: 10) {
+                StartCard(symbol: "book", title: "Guide", detail: "The basics in six steps") {
+                    GuideWindowController.shared.showWindow(nil)
+                }
+                StartCard(symbol: "highlighter", title: "Practice", detail: "A document to try things on") {
+                    PracticeDocument.open()
+                }
+                StartCard(symbol: hasKey ? "checkmark.circle" : "sparkles", title: "Question search",
+                          detail: hasKey ? "Ready with \(provider.title)" : "Add an API key to ask") {
+                    SettingsWindowController.shared.showQuestionSearch(nil)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20)
+        }
+        .padding(.top, 36)
+    }
+
     private var recentList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("RECENT DOCUMENTS")
-                .font(.system(size: 11, weight: .semibold))
-                .tracking(0.6)
-                .foregroundStyle(.secondary)
+            SectionHeading("Recent documents")
                 .padding(.horizontal, 20)
-                .padding(.top, 40)
+                .padding(.top, 24)
                 .padding(.bottom, 8)
             if recents.isEmpty {
                 VStack(spacing: 8) {
@@ -128,15 +155,54 @@ private struct WelcomeView: View {
     }
 }
 
+private struct SectionHeading: View {
+    let title: String
+    init(_ title: String) { self.title = title }
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 13, weight: .semibold))
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// One of the three ways to get started, side by side above the recent documents.
+private struct StartCard: View {
+    let symbol: String
+    let title: String
+    let detail: String
+    let action: () -> Void
+    @StateObject private var hover = HoverState()
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 3) {
+                Image(systemName: symbol).font(.system(size: 18)).foregroundStyle(Color.brand)
+                    .frame(height: 24)
+                    .padding(.bottom, 3)
+                Text(title).font(.system(size: 13, weight: .medium))
+                Text(detail).font(.system(size: 11)).foregroundStyle(.secondary)
+                    .lineLimit(2, reservesSpace: true)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .contentShape(Rectangle())
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(hover.isHovering ? Color(nsColor: Theme.chrome) : Color.brandSoft))
+        }
+        .buttonStyle(.plain)
+        .onHover { hover.isHovering = $0 }
+        .accessibilityLabel("\(title). \(detail)")
+    }
+}
+
 private struct RecentRow: View {
     let url: URL
     @StateObject private var hover = HoverState()
 
     var body: some View {
         Button {
-            NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
-                if let error { NSApp.presentError(error) }
-            }
+            NSDocumentController.shared.open(url)
         } label: {
             HStack(spacing: 10) {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))

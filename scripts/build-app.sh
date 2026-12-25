@@ -20,6 +20,8 @@ cp "$BIN" "$APP/Contents/MacOS/ProView"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 # The icon is built from Resources/AppIcon-source.png by scripts/make-icon.swift; run it again after changing the artwork.
 cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+# The practice document (Help ▸ Open Practice Document), built by scripts/make-guide.swift.
+cp "$ROOT/Resources/Getting Started.pdf" "$APP/Contents/Resources/Getting Started.pdf"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
 
 # Notarization requires a secure timestamp; ad hoc signatures cannot carry one.

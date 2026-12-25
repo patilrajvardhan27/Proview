@@ -70,7 +70,7 @@ enum AppPreferences {
     private enum Key: String {
         case appearance, layout, zoom, pageGaps, showsSidebar, autoHidesSidebar
         case restoresPosition, showsPageIndicator, showsSectionIndicator, wordPictures, wordPaper
-        case questionProvider, keepsSearchHistory, showsWelcome, sendsOnOpen
+        case questionProvider, keepsSearchHistory, showsWelcome, sendsOnOpen, hasSeenGuide
     }
 
     private static var defaults: UserDefaults { .standard }
@@ -137,6 +137,12 @@ enum AppPreferences {
     static var showsWelcome: Bool {
         get { bool(.showsWelcome, default: true) }
         set { set(newValue, for: .showsWelcome) }
+    }
+
+    /// Whether the guide has been shown; it opens by itself only the first time.
+    static var hasSeenGuide: Bool {
+        get { bool(.hasSeenGuide, default: false) }
+        set { set(newValue, for: .hasSeenGuide) }
     }
 
     /// Whether searches are remembered (on this Mac only).
