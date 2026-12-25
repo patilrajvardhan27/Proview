@@ -11,21 +11,19 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
     name: Build and run checks
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      # The package needs Swift 6.2 or later: use the newest stable Xcode on the runner.
-      - name: Select the newest Xcode
+      # Needs Swift 6.2+; every Xcode on macos-26 satisfies this.
+      - name: Show toolchain
         run: |
-          xcode="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)"
-          if [ -n "$xcode" ]; then sudo xcode-select -s "$xcode/Contents/Developer"; fi
           xcodebuild -version
           swift --version
 
