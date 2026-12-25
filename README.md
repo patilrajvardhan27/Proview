@@ -31,11 +31,35 @@ cd Proview
 scripts/install.sh
 ```
 
-The installer builds the app, puts it in Applications (or `~/Applications` if that isn't writable) and opens it. It keeps the source in `~/.proview/src`; run the same command again to update.
+The installer builds the app, puts it in Applications (or `~/Applications` if that isn't writable) and opens it.
+
+To update, run the installer again. The one-line command keeps its own copy of the source in `~/.proview/src` and fetches the latest version each time. From a clone, run `git pull` first.
 
 With an AI coding assistant (Claude Code, Codex, Cursor and others), paste this:
 
 > Clone https://github.com/patilrajvardhan27/Proview.git and run `scripts/install.sh` from the clone to build ProView and install it in Applications on this Mac. If it reports that the Xcode Command Line Tools are missing, tell me to finish installing them, then run it again.
+
+## Getting started
+
+The first time ProView starts with nothing to open, it shows a six-step guide: opening files, finding your way around, marking up, and setting up question search. It appears by itself only once; **Help ▸ ProView Guide** (⌘?) shows it again. **Help ▸ Open Practice Document** opens an untitled copy of a short PDF with things to try, so nothing you do there changes the original.
+
+To ask questions about a document, first add an API key for the AI platform you want to use: see [Question search setup and cost](#question-search-setup-and-cost). Everything else works without one.
+
+| Shortcut | Does |
+| -------- | ---- |
+| ⌘O | Open a document |
+| ⌘F | Find words |
+| ⌥⌘F | Ask a question |
+| ⌥⌘S | Show or hide the sidebar |
+| ⌥⌘G | Go to a page |
+| ⌘D | Bookmark the page |
+| ⌃⌘H | Highlight |
+| ⌘, | Settings |
+| ⌘? | Open the guide |
+
+### Welcome window
+
+When ProView starts with nothing to open, it shows a welcome window: the logo and version, **Open…** (PDF, Word, OpenDocument or RTF), shortcuts to the guide, the practice document and question search setup, and up to eight recent documents to reopen with one click. You can also drop files anywhere on it. It closes as soon as a document window opens. Reopen it with **Window ▸ Welcome to ProView** (⇧⌘1). Untick **Show this window at launch** (or the matching setting in **Settings ▸ General**) to go straight to the Open panel instead.
 
 ## Build and run
 
@@ -114,14 +138,6 @@ Open **ProView ▸ Settings…** (⌘,) ▸ Question Search, pick an AI platform
 * Google Docs shortcut files (`.gdoc`) are only links to the web. Download the document as .docx or PDF first.
 * If a document needed a password to open and you unlock it with the *owner* password, saving re-encrypts it with that password for both opening and owner access, so the original separate user password is lost.
 * Clicking a form field marks the document as edited, even if no value changes.
-
-## Guide and practice document
-
-The first time ProView starts with nothing to open, it shows a six-step guide: opening files, finding your way around, marking up, and setting up question search. It appears by itself only once; **Help ▸ ProView Guide** (⌘?) shows it again. **Help ▸ Open Practice Document** opens an untitled copy of a short PDF with things to try, so nothing you do there changes the original.
-
-## Welcome window
-
-When ProView starts with nothing to open, it shows a welcome window: the logo and version, **Open…** (PDF, Word, OpenDocument or RTF), shortcuts to the guide, the practice document and question search setup, and up to eight recent documents to reopen with one click. You can also drop files anywhere on it. It closes as soon as a document window opens. Reopen it with **Window ▸ Welcome to ProView** (⇧⌘1). Untick **Show this window at launch** (or the matching setting in **Settings ▸ General**) to go straight to the Open panel instead.
 
 ## Search history
 
