@@ -1,4 +1,4 @@
-# Build output (swift build, scripts/build-app.sh, scripts/make-dmg.sh, check runs)
+# Build output (swift build, scripts/build-app.sh, check runs)
 .build/
 build/
 .swiftpm/

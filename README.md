@@ -73,16 +73,7 @@ swift scripts/make-guide.swift       # rebuilds Resources/Getting Started.pdf, t
 
 Only the Command Line Tools are needed. The app ID (`CFBundleIdentifier` in `Resources/Info.plist`) is `com.raj.proview`. Keep it unchanged from release to release: keychain items, preferences and the sandbox container are tied to it, so changing it after release loses people's saved keys and settings.
 
-### Distributing
-
-`scripts/make-dmg.sh` builds the downloadable installer, `build/ProView-<version>.dmg`: a disk image holding the app and a shortcut to Applications. An ad hoc signed build only runs on the Mac that built it, and other Macs refuse to open a downloaded copy, so for release sign with a Developer ID certificate and notarize:
-
-```sh
-xcrun notarytool store-credentials proview-notary --apple-id <email> --team-id <TEAMID>   # once
-scripts/make-dmg.sh "Developer ID Application: Your Name (TEAMID)" proview-notary
-```
-
-The script signs, notarizes and staples both the app and the disk image, then prints the SHA-256 to publish beside the download link. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist` for each release.
+Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist` for each new version.
 
 ## Features
 
